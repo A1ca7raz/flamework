@@ -12,6 +12,8 @@ let
 
   inherit (lib)
     hasPrefix
+    foldr
+    subtractLists
   ;
 
   isVisible = x: ! hasPrefix "_" x;
@@ -20,7 +22,7 @@ in rec {
   _getListFromDir = type: dir:
   let
     _dir = readDir dir;
-  in lib.fold
+  in foldr
     (x: y:
       if (
         (type == "regular" || type == "directory") &&
@@ -43,8 +45,8 @@ in rec {
   let
     RESERVED_WORDS = [ "default" "default.nix" "__.nix" ];
   in
-    lib.fold xy y
-      (lib.subtractLists RESERVED_WORDS (_getListFromDir type dir));
+    foldr xy y
+      (subtractLists RESERVED_WORDS (_getListFromDir type dir));
 
   # foldGetFile /path/to/dir {} (x: y: rec { ${x} = import ./${x}; } // y);
   # foldGetFile /path/to/dir [] (x: y: [ ./${x} ] ++ y);
