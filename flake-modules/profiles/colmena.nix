@@ -2,9 +2,9 @@
 let
   mkColmenaHive =
     metaConfig: nodes:
-    # https://github.com/zhaofengli/colmena/blob/main/src/nix/hive/eval.nix
+    # https://github.com/nix-community/colmena/blob/main/src/nix/hive/eval.nix
     with builtins; rec {
-      __schema = "v0";
+      __schema = "v0.5";
       inherit metaConfig nodes;
 
       toplevel = lib.mapAttrs (_: v: v.config.system.build.toplevel) nodes;
@@ -15,16 +15,20 @@ let
       introspect =
         f:
         f {
-          inherit lib;
-          pkgs = nixpkgs;
-          nodes = uncheckedNodes;
+          inherit lib nodes;
+          pkgs = (head (attrValues nodes)).pkgs;
         };
     };
 in {
-  # https://github.com/xddxdd/nur-packages/blob/master/flake-modules/auto-colmena-hive-v0_20241006.nix
+  # https://colmena.cli.rs/0.5/tutorial/flakes.html
   flake.colmenaHive = lib.optionalAttrs
     config.flamework.profiles.enableColmenaHive
     (mkColmenaHive
-      { allowApplyAll = false; }
+      {
+        name = "hive";
+        description = "A Colmena Hive";
+        machinesFile = null;
+        allowApplyAll = false;
+      }
       config.flake.nixosConfigurations);
 }
